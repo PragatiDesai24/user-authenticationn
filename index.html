@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Authentication</title>
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: "#f7f2ff",
+                100: "#efe7ff",
+                200: "#ddcfff",
+                300: "#c6abff",
+                400: "#ad80ff",
+                500: "#8b5cf6",
+                600: "#7c3aed",
+                700: "#6d28d9",
+                800: "#5b21b6",
+                900: "#4c1d95",
+              },
+            },
+            boxShadow: {
+              glow: "0 0 0 6px rgba(139, 92, 246, 0.18)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Smooth transitions without extra dependencies */
+      .transition-soft {
+        transition: all 200ms ease;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-gradient-to-br from-white via-brand-50 to-brand-100 text-slate-900">
+    <main class="min-h-screen flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-5xl grid lg:grid-cols-2 gap-6 items-stretch">
+        <!-- Left: Brand / Illustration -->
+        <section
+          class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 p-8 text-white shadow-xl"
+        >
+          <div class="absolute -top-10 -right-10 h-48 w-48 rounded-full bg-white/15 blur-2xl"></div>
+          <div class="absolute -bottom-10 -left-10 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+
+          <div class="relative">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="h-11 w-11 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 3l7 4v6c0 5-3 9-7 10-4-1-7-5-7-10V7l7-4z"
+                    />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.7 1.7L14.5 10" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-sm text-white/80">PurpleAuth</p>
+                  <h1 class="text-xl font-semibold tracking-tight">Welcome back</h1>
+                </div>
+              </div>
+
+              <button
+                id="homeBtn"
+                type="button"
+                class="transition-soft inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-semibold ring-1 ring-white/30 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5l9-7 9 7" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 22V12h6v10" />
+                </svg>
+                Home
+              </button>
+            </div>
+
+            <p class="mt-6 text-white/85 leading-relaxed">
+              Create an account in seconds, or log in to continue. This demo stores users locally in your browser using
+              <span class="font-semibold">localStorage</span>.
+            </p>
+
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 p-4">
+                <p class="text-sm text-white/80">Theme</p>
+                <p class="mt-1 font-semibold">Purple + White</p>
+              </div>
+              <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 p-4">
+                <p class="text-sm text-white/80">UX</p>
+                <p class="mt-1 font-semibold">Responsive, clean, smooth</p>
+              </div>
+              <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 p-4">
+                <p class="text-sm text-white/80">Security note</p>
+                <p class="mt-1 font-semibold">Demo-only storage</p>
+              </div>
+              <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 p-4">
+                <p class="text-sm text-white/80">Toggle</p>
+                <p class="mt-1 font-semibold">Sign Up ↔ Login</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Auth Card -->
+        <section class="rounded-3xl bg-white/80 backdrop-blur p-6 sm:p-8 shadow-xl ring-1 ring-black/5">
+          <!-- Toggle Tabs -->
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h2 id="panelTitle" class="text-2xl font-bold tracking-tight">Create your account</h2>
+              <p id="panelSubtitle" class="mt-1 text-sm text-slate-600">Sign up with your details to get started.</p>
+            </div>
+
+            <div class="rounded-2xl bg-brand-50 p-1 ring-1 ring-brand-100 flex items-center gap-1">
+              <button
+                id="tabSignup"
+                type="button"
+                class="transition-soft rounded-2xl px-4 py-2 text-sm font-semibold text-brand-800 bg-white shadow-sm"
+              >
+                Sign Up
+              </button>
+              <button
+                id="tabLogin"
+                type="button"
+                class="transition-soft rounded-2xl px-4 py-2 text-sm font-semibold text-brand-800/70 hover:text-brand-800"
+              >
+                Login
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline alert area (plus browser alerts) -->
+          <div id="inlineAlert" class="mt-5 hidden rounded-2xl px-4 py-3 text-sm ring-1"></div>
+
+          <!-- Sign Up Form -->
+          <form id="signupForm" class="mt-6 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <!-- Full Name -->
+              <div class="space-y-1">
+                <label class="text-sm font-semibold text-slate-700" for="signupFullName">Full Name</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M20 21a8 8 0 10-16 0"
+                      />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 11a4 4 0 100-8 4 4 0 000 8z" />
+                    </svg>
+                  </span>
+                  <input
+                    id="signupFullName"
+                    name="fullName"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    placeholder="e.g. Alex Johnson"
+                    class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                  />
+                </div>
+              </div>
+
+              <!-- Phone Number -->
+              <div class="space-y-1">
+                <label class="text-sm font-semibold text-slate-700" for="signupPhone">Phone Number</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 5.5l3-2.5 4 4-2.5 3c1.5 3.5 4.5 6.5 8 8L18 14l4 4-2.5 3c-.6.7-1.6 1-2.5.7-8-2.4-14.3-8.7-16.7-16.7-.3-.9 0-1.9.7-2.5z"
+                      />
+                    </svg>
+                  </span>
+                  <input
+                    id="signupPhone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    required
+                    placeholder="e.g. +1 555 123 4567"
+                    class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-1">
+              <label class="text-sm font-semibold text-slate-700" for="signupEmail">Email</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 6l-10 7L2 6" />
+                  </svg>
+                </span>
+                <input
+                  id="signupEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="you@example.com"
+                  class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <!-- Password -->
+              <div class="space-y-1">
+                <label class="text-sm font-semibold text-slate-700" for="signupPassword">Password</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 11V8a4 4 0 118 0v3"
+                      />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 11h12v10H6z" />
+                    </svg>
+                  </span>
+                  <input
+                    id="signupPassword"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="4"
+                    placeholder="Create a password"
+                    class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                  />
+                </div>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="space-y-1">
+                <label class="text-sm font-semibold text-slate-700" for="signupConfirmPassword">Confirm Password</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 11V8a4 4 0 118 0v3"
+                      />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 11h12v10H6z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 16l1.5 1.5L14.5 14" />
+                    </svg>
+                  </span>
+                  <input
+                    id="signupConfirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="4"
+                    placeholder="Repeat password"
+                    class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="transition-soft w-full rounded-2xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 hover:shadow-brand-700/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.99]"
+            >
+              Create Account
+            </button>
+
+            <p class="text-center text-sm text-slate-600">
+              Already have an account?
+              <button id="switchToLogin" type="button" class="font-semibold text-brand-700 hover:text-brand-800">
+                Login
+              </button>
+            </p>
+          </form>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="mt-6 space-y-4 hidden">
+            <!-- Email -->
+            <div class="space-y-1">
+              <label class="text-sm font-semibold text-slate-700" for="loginEmail">Email</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 6l-10 7L2 6" />
+                  </svg>
+                </span>
+                <input
+                  id="loginEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="you@example.com"
+                  class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                />
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="space-y-1">
+              <label class="text-sm font-semibold text-slate-700" for="loginPassword">Password</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-brand-600">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M8 11V8a4 4 0 118 0v3"
+                    />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 11h12v10H6z" />
+                  </svg>
+                </span>
+                <input
+                  id="loginPassword"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  class="transition-soft w-full rounded-2xl border border-slate-200 bg-white px-11 py-3 text-sm outline-none focus:border-brand-400 focus:shadow-glow"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="transition-soft w-full rounded-2xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 hover:shadow-brand-700/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.99]"
+            >
+              Login
+            </button>
+
+            <p class="text-center text-sm text-slate-600">
+              New here?
+              <button id="switchToSignup" type="button" class="font-semibold text-brand-700 hover:text-brand-800">
+                Create an account
+              </button>
+            </p>
+          </form>
+
+          <div class="mt-6 text-xs text-slate-500">
+            Tip: You can inspect stored users in DevTools → Application → Local Storage.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // -----------------------------
+      // LocalStorage helpers (JSON)
+      // -----------------------------
+      const STORAGE_KEY = "users";
+
+      /** @returns {Array<{fullName:string, phone:string, email:string, password:string, createdAt:string}>} */
+      function getUsers() {
+        // Important: Always parse JSON safely to avoid breaking the app if localStorage has invalid data.
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      /** @param {ReturnType<typeof getUsers>} users */
+      function setUsers(users) {
+        // Important: Store user list in localStorage using JSON format.
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+      }
+
+      function normalizeEmail(email) {
+        return String(email || "").trim().toLowerCase();
+      }
+
+      function showInlineAlert(type, message) {
+        const el = document.getElementById("inlineAlert");
+        el.classList.remove("hidden");
+        el.textContent = message;
+
+        // Reset styles then apply
+        el.className = "mt-5 rounded-2xl px-4 py-3 text-sm ring-1";
+        if (type === "success") {
+          el.classList.add("bg-emerald-50", "text-emerald-800", "ring-emerald-200");
+        } else {
+          el.classList.add("bg-rose-50", "text-rose-800", "ring-rose-200");
+        }
+
+        // Also use browser alert to meet the requirement explicitly
+        alert(message);
+      }
+
+      // -----------------------------
+      // UI Toggle logic
+      // -----------------------------
+      const signupForm = document.getElementById("signupForm");
+      const loginForm = document.getElementById("loginForm");
+      const tabSignup = document.getElementById("tabSignup");
+      const tabLogin = document.getElementById("tabLogin");
+      const panelTitle = document.getElementById("panelTitle");
+      const panelSubtitle = document.getElementById("panelSubtitle");
+
+      function setActiveTab(mode) {
+        const inlineAlert = document.getElementById("inlineAlert");
+        inlineAlert.classList.add("hidden");
+        inlineAlert.textContent = "";
+
+        const isSignup = mode === "signup";
+        signupForm.classList.toggle("hidden", !isSignup);
+        loginForm.classList.toggle("hidden", isSignup);
+
+        // Update titles
+        panelTitle.textContent = isSignup ? "Create your account" : "Login to your account";
+        panelSubtitle.textContent = isSignup
+          ? "Sign up with your details to get started."
+          : "Enter your credentials to continue.";
+
+        // Tab styles
+        tabSignup.className =
+          "transition-soft rounded-2xl px-4 py-2 text-sm font-semibold text-brand-800 " +
+          (isSignup ? "bg-white shadow-sm" : "text-brand-800/70 hover:text-brand-800");
+
+        tabLogin.className =
+          "transition-soft rounded-2xl px-4 py-2 text-sm font-semibold text-brand-800 " +
+          (!isSignup ? "bg-white shadow-sm" : "text-brand-800/70 hover:text-brand-800");
+      }
+
+      tabSignup.addEventListener("click", () => setActiveTab("signup"));
+      tabLogin.addEventListener("click", () => setActiveTab("login"));
+      document.getElementById("switchToLogin").addEventListener("click", () => setActiveTab("login"));
+      document.getElementById("switchToSignup").addEventListener("click", () => setActiveTab("signup"));
+
+      // Home button: redirect to "index.html" (homepage)
+      document.getElementById("homeBtn").addEventListener("click", () => {
+        window.location.href = "index.html";
+      });
+
+      // -----------------------------
+      // Sign Up flow
+      // -----------------------------
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const fullName = document.getElementById("signupFullName").value.trim();
+        const phone = document.getElementById("signupPhone").value.trim();
+        const emailRaw = document.getElementById("signupEmail").value;
+        const email = normalizeEmail(emailRaw);
+        const password = document.getElementById("signupPassword").value;
+        const confirmPassword = document.getElementById("signupConfirmPassword").value;
+
+        if (!fullName || !phone || !email || !password || !confirmPassword) {
+          showInlineAlert("error", "Please fill in all fields.");
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          showInlineAlert("error", "Passwords do not match. Please try again.");
+          return;
+        }
+
+        const users = getUsers();
+
+        // Prevent duplicate users based on email
+        const exists = users.some((u) => normalizeEmail(u.email) === email);
+        if (exists) {
+          showInlineAlert("error", "An account with this email already exists. Please login.");
+          return;
+        }
+
+        users.push({
+          fullName,
+          phone,
+          email,
+          // Demo note: storing plain passwords is NOT secure; this is a frontend-only demo per requirements.
+          password,
+          createdAt: new Date().toISOString(),
+        });
+
+        setUsers(users);
+        signupForm.reset();
+        showInlineAlert("success", "Account created successfully! You can now login.");
+        setActiveTab("login");
+      });
+
+      // -----------------------------
+      // Login flow
+      // -----------------------------
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const email = normalizeEmail(document.getElementById("loginEmail").value);
+        const password = document.getElementById("loginPassword").value;
+
+        if (!email || !password) {
+          showInlineAlert("error", "Please enter your email and password.");
+          return;
+        }
+
+        const users = getUsers();
+        const user = users.find((u) => normalizeEmail(u.email) === email);
+
+        if (!user) {
+          showInlineAlert("error", "No account found with this email. Please sign up.");
+          return;
+        }
+
+        // Allow login by checking stored credentials
+        if (user.password !== password) {
+          showInlineAlert("error", "Incorrect password. Please try again.");
+          return;
+        }
+
+        loginForm.reset();
+        showInlineAlert("success", `Login successful! Welcome, ${user.fullName}.`);
+      });
+
+      // Default state
+      setActiveTab("signup");
+    </script>
+  </body>
+</html>
